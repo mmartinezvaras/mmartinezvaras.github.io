@@ -142,9 +142,9 @@ export const projects: Project[] = [
       en: 'A bank has to decide who gets credit, and a model that says "no" without explaining why is useless to both the bank and the customer.',
     },
     impact: {
-      value: { es: '77 % de los impagos', en: '77% of defaults' },
+      value: { es: '77 % de los impagos', en: '77% of defaults' },
       label: {
-        es: 'se evitarían revisando al 47 % de los clientes. Y cada decisión llega con sus motivos en lenguaje claro.',
+        es: 'se evitarían revisando al 47 % de los clientes. Y cada decisión llega con sus motivos en lenguaje claro.',
         en: 'would be avoided by reviewing 47% of customers. And every decision comes with its reasons in plain language.',
       },
     },
@@ -163,8 +163,8 @@ export const projects: Project[] = [
       {
         title: { es: 'Modelos', en: 'Models' },
         text: {
-          es: 'Regresión logística como referencia (Gini 0,478 en prueba) y LightGBM regularizado y monótono (Gini 0,546), medidos con un 30 % de clientes que no vieron al entrenar. La regularización redujo el sobreajuste sin perder poder en prueba.',
-          en: 'Logistic regression as the baseline (test Gini 0.478) and a regularised, monotonic LightGBM (Gini 0.546), measured on 30% of customers held out from training. Regularisation reduced overfitting without losing test performance.',
+          es: 'Regresión logística como referencia (Gini 0,478 en prueba) y LightGBM regularizado y monótono (Gini 0,546, AUC 0,77), medidos con un 30 % de clientes que no vieron al entrenar. La regularización redujo el sobreajuste sin perder poder en prueba.',
+          en: 'Logistic regression as the baseline (test Gini 0.478) and a regularised, monotonic LightGBM (Gini 0.546, AUC 0.77), measured on 30% of customers held out from training. Regularisation reduced overfitting without losing test performance.',
         },
       },
       {
@@ -177,8 +177,15 @@ export const projects: Project[] = [
       {
         title: { es: 'Medido como un banco', en: 'Measured like a bank' },
         text: {
-          es: 'Calibración por deciles (la probabilidad media y el impago real difieren como mucho 4 puntos), tramos A–E y un punto de corte por coste: si un impago cuesta 5 veces más que un buen cliente perdido, conviene revisar a partir de una probabilidad del 15 %. El sexo no entra en el modelo y se comprueba aparte: funciona de forma parecida en hombres y mujeres (Gini 0,532 y 0,554) y está bien calibrado en ambos grupos.',
+          es: 'Calibración por deciles (la probabilidad media y el impago real difieren como mucho 4 puntos), tramos A–E y un punto de corte por coste: si un impago cuesta 5 veces más que un buen cliente perdido, conviene revisar a partir de una probabilidad del 15 %. El sexo no entra en el modelo y se comprueba aparte: funciona de forma parecida en hombres y mujeres (Gini 0,532 y 0,554) y está bien calibrado en ambos grupos.',
           en: 'Calibration by deciles (average predicted probability and actual default differ by at most 4 points), A–E risk bands and a cost-based cut-off: if a default costs 5 times more than a lost good customer, reviewing from a 15% probability is cheapest. Sex is not a model feature and is checked separately: the model performs similarly for men and women (Gini 0.532 and 0.554) and is well calibrated in both groups.',
+        },
+      },
+      {
+        title: { es: 'Clases desbalanceadas', en: 'Imbalanced classes' },
+        text: {
+          es: 'Solo un 22 % de los clientes impaga. Comparé oversampling, undersampling y class_weight con el modelo final, tocando solo el entrenamiento: ordenaban igual (Gini 0,543–0,547), no bajaban el coste y casi duplicaban la probabilidad de impago (del 22 % al 42 %). Al recalibrarlas volvían a cuadrar, sin mejorar al modelo.',
+          en: 'Only 22% of customers default. I compared oversampling, undersampling and class_weight against the final model, changing only the training data: they ranked customers the same (Gini 0.543–0.547), did not lower the cost and almost doubled the predicted default probability (from 22% to 42%). Once recalibrated they lined up again, without beating the model.',
         },
       },
       {
@@ -189,17 +196,31 @@ export const projects: Project[] = [
         },
       },
     ],
-    stack: ['Python', 'pandas', 'LightGBM', 'SHAP', 'scikit-learn', 'Streamlit'],
+    stack: ['Python', 'pandas', 'LightGBM', 'SHAP', 'scikit-learn', 'imbalanced-learn', 'Streamlit'],
     decisions: {
       es: [
         'Empezar por una regresión logística: es la referencia que usa Riesgo de Crédito y fija el listón que LightGBM tiene que superar.',
         'Quitar las restricciones de monotonía sobre el uso del límite, que costaban 5 puntos de Gini, y mantener el resto.',
-        'Elegir el punto de corte por coste de negocio y no por un umbral fijo del 50 %.',
+        'Elegir el punto de corte por coste de negocio y no por un umbral fijo del 50 %.',
+        'No reequilibrar las clases: con un 22 % de impagos, elegir bien el punto de corte da un coste igual o menor sin estropear la probabilidad de impago.',
       ],
       en: [
         'Start with a logistic regression: it is the benchmark Credit Risk teams use and sets the bar LightGBM has to beat.',
         'Drop the monotonic constraints on limit usage, which cost 5 Gini points, and keep the rest.',
         'Choose the cut-off by business cost rather than a fixed 50% threshold.',
+        'Not rebalance the classes: with 22% defaults, choosing the right cut-off gives the same or a lower cost without distorting the default probability.',
+      ],
+    },
+    next: {
+      es: [
+        'Validar con meses posteriores (out-of-time) en lugar de con una separación aleatoria: los datos son de un solo banco de Taiwán en 2005.',
+        'Seguir la estabilidad del modelo en el tiempo con PSI.',
+        'Ajustar el punto de corte con los costes reales del banco en lugar del supuesto de 5 a 1.',
+      ],
+      en: [
+        'Validate on later months (out-of-time) instead of a random split: the data come from a single Taiwanese bank in 2005.',
+        'Track the model\'s stability over time with PSI.',
+        'Set the cut-off with the bank\'s real costs instead of the 5-to-1 assumption.',
       ],
     },
     demo: 'https://scoring-credito-marcos.streamlit.app/',
