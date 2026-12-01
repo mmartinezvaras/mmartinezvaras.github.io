@@ -291,7 +291,7 @@ export const projects: Project[] = [
         },
       },
     ],
-    stack: ['Python', 'LangChain', 'ChromaDB', 'BM25', 'Ollama', 'Gemini', 'Streamlit', 'pytest'],
+    stack: ['Python', 'LangChain', 'ChromaDB', 'BM25', 'Gemini', 'Ollama', 'Streamlit', 'pytest'],
     decisions: {
       es: [
         'Un documento real y comprobable: el Estatuto de los Trabajadores del BOE, largo, en español y lleno de cifras exactas.',
