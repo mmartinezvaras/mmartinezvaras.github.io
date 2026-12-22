@@ -26,9 +26,9 @@ Si no encuentra el navegador: `CHROME_PATH="/ruta/a/chrome" npm run cv`.
 ## Editar
 
 - Cambia el texto en los dos HTML a la vez para que no se desincronicen.
-- El teléfono va dentro de `<span class="phone">`: solo se muestra con `?private`.
+- El teléfono no está en el repositorio. Escríbelo en una línea en `cv/telefono.txt` (ignorado por git) y `npm run cv` lo pone en las versiones privadas. Sin ese archivo solo se generan los PDF públicos.
 - Certificaciones: la sección está preparada pero oculta (`hidden`). Quita el atributo y añade un `<li>` por certificado.
-- Para ver el resultado mientras editas, abre el HTML en el navegador (añade `?private` para ver el teléfono).
+- Para ver el resultado mientras editas, abre el HTML en el navegador (añade `?private=600 000 000` para ver cómo queda con teléfono).
 
 ## Comprobar el texto
 

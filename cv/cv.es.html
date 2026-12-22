@@ -5,7 +5,14 @@
   <title>Marcos María Martínez Varas · CV</title>
   <meta name="author" content="Marcos María Martínez Varas">
   <link rel="stylesheet" href="cv.css">
-  <script>if (location.search.includes('private')) document.documentElement.classList.add('private');</script>
+  <script>
+    // El teléfono no se guarda aquí: build.mjs lo lee de cv/telefono.txt (fuera de git) y lo pasa en ?private=
+    const tel = new URLSearchParams(location.search).get('private');
+    if (tel) {
+      document.documentElement.classList.add('private');
+      addEventListener('DOMContentLoaded', () => (document.getElementById('tel').textContent = tel));
+    }
+  </script>
 </head>
 <body>
 <main class="page">
@@ -18,7 +25,7 @@
   </header>
 
   <p class="contact">
-    Madrid, España · <a href="mailto:mmartinezvaras@icloud.com">mmartinezvaras@icloud.com</a><span class="phone"> · 608 938 145</span><br>
+    Madrid, España · <a href="mailto:mmartinezvaras@icloud.com">mmartinezvaras@icloud.com</a><span class="phone"> · <span id="tel"></span></span><br>
     <a href="https://github.com/mmartinezvaras">github.com/mmartinezvaras</a> · <a href="https://mmartinezvaras.github.io">mmartinezvaras.github.io</a><br>
     <a href="https://www.linkedin.com/in/marcos-mar%C3%ADa-mart%C3%ADnez-varas-b5156b3a3/">linkedin.com/in/marcos-maría-martínez-varas-b5156b3a3</a>
   </p>
