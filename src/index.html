@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <title>Marcos María Martínez Varas · Junior Data Engineer</title>
-  <meta name="description" content="Portfolio de Marcos María Martínez Varas, Junior Data Engineer en Madrid. Proyectos de IA generativa (RAG con LangChain), machine learning con scikit-learn y Big Data.">
+  <meta name="description" content="Portfolio de Marcos María Martínez Varas, Junior Data Engineer en Madrid. Proyectos de datos para banca: detección de fraude con PySpark, scoring de crédito explicable, pagos en tiempo real con Kafka e IA generativa.">
   <!-- Canonical y og:url de /inicio/: deploy.yml los reescribe en la copia de cada ruta y el TitleStrategy los actualiza al navegar -->
   <link rel="canonical" href="https://mmartinezvaras.github.io/inicio/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Marcos María Martínez Varas">
   <meta property="og:locale" content="es_ES">
   <meta property="og:title" content="Marcos María Martínez Varas · Junior Data Engineer">
-  <meta property="og:description" content="Proyectos de IA generativa, machine learning y Big Data, con el problema, el resultado y el código de cada uno.">
+  <meta property="og:description" content="Proyectos de datos para banca: fraude, crédito y pagos en tiempo real, con el problema, el resultado y el código de cada uno.">
   <meta property="og:url" content="https://mmartinezvaras.github.io/inicio/">
   <meta property="og:image" content="https://mmartinezvaras.github.io/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -32,7 +32,8 @@
       document.documentElement.classList.add('js');
       var saved = null;
       try { saved = localStorage.getItem('theme'); } catch (e) {}
-      var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      // Oscuro por defecto: es como está pensada la portada. El botón de la cabecera cambia a claro y se recuerda.
+      var dark = saved !== 'light';
       if (dark) document.documentElement.classList.add('app-dark');
       // Idioma: ?lang=en|es en la URL (enlace compartible) o la última elección. Español por defecto.
       var lang = null;

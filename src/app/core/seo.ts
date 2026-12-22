@@ -7,8 +7,8 @@ const SITE = 'Marcos María Martínez Varas';
 const ORIGIN = 'https://mmartinezvaras.github.io';
 
 const description: L = {
-  es: 'Portfolio de Marcos María Martínez Varas, Junior Data Engineer en Madrid. Proyectos de IA generativa (RAG con LangChain), machine learning con scikit-learn y Big Data.',
-  en: 'Portfolio of Marcos María Martínez Varas, Junior Data Engineer based in Madrid. Generative AI (RAG with LangChain), machine learning with scikit-learn and Big Data projects.',
+  es: 'Portfolio de Marcos María Martínez Varas, Junior Data Engineer en Madrid. Proyectos de datos para banca: detección de fraude con PySpark, scoring de crédito explicable, pagos en tiempo real con Kafka e IA generativa.',
+  en: 'Portfolio of Marcos María Martínez Varas, Junior Data Engineer based in Madrid. Data projects for banking: fraud detection with PySpark, explainable credit scoring, real-time payments with Kafka and generative AI.',
 };
 const notFound: L = { es: 'Proyecto no encontrado', en: 'Project not found' };
 

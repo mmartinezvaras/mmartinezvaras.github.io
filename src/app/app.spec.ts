@@ -4,6 +4,7 @@ import { App } from './app';
 
 describe('App', () => {
   beforeEach(async () => {
+    document.documentElement.lang = 'es'; // i18n.spec lo deja en inglés si se ejecuta antes
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [provideRouter([])],

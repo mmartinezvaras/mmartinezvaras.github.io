@@ -3,6 +3,15 @@
 /* El modo oscuro de Tailwind sigue la clase app-dark en <html> */
 @custom-variant dark (&:where(.app-dark, .app-dark *));
 
+/* Letra de los titulares de la portada (Archivo, licencia OFL en public/fonts). Solo se descarga allí. */
+@font-face {
+  font-family: Archivo;
+  src: url('/fonts/archivo-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
 /* ---------- Paleta sobria: neutros + un único acento ---------- */
 :root {
   --bg: #ffffff;
@@ -94,6 +103,9 @@
 
   /* 16px como mínimo: evita el zoom de iOS al enfocar */
   input, textarea, select { font-size: 1rem; }
+
+  /* Sin caja propia: así la cabecera sticky se mantiene arriba en toda la página */
+  app-header { display: contents; }
 
   /* Con la hoja abierta, la página de detrás no se desplaza */
   html:has(dialog[open]) { overflow: hidden; }

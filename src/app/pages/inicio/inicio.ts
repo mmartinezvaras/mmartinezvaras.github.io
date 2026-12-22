@@ -1,107 +1,242 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, ElementRef, OnDestroy, afterNextRender, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { I18n, ui } from '../../core/i18n';
-import { Reveal } from '../../core/reveal';
-import { ProjectCard } from '../../core/ui/project-card';
+import { I18n, L, ui } from '../../core/i18n';
+import { Theme } from '../../core/theme';
 import { projects } from '../../data/projects';
 import { site } from '../../data/site';
+import { Forma, particulas } from './particulas';
+
+// Una escena = un proyecto contado con los puntos. El detalle completo está en /proyectos/<slug>.
+interface Escena {
+  forma: Forma;
+  slug: string;
+  titulo: L;
+  cifra?: L;
+  texto: L;
+  nota?: L;
+  abajo?: boolean;
+}
 
 @Component({
   selector: 'app-inicio',
-  imports: [RouterLink, Reveal, ProjectCard],
+  imports: [RouterLink],
+  styleUrl: './inicio.css',
+  host: { '[class.sin3d]': 'sin3d()' },
   template: `
-    <section class="wrap pb-20 pt-10 sm:pb-28 sm:pt-24">
-      <img appReveal src="avatar.webp" width="237" height="237" [alt]="t(text.portrait)"
-           class="avatar mb-7 size-20 sm:size-24" fetchpriority="high" />
-      <h1 appReveal class="text-[clamp(3rem,12vw,7.5rem)] leading-[1.02] tracking-[-0.02em]" style="--i: 1">
-        <span class="block">{{ first }}</span>
-        <span class="block text-muted">{{ last }}</span>
-      </h1>
-      <!-- Rol objetivo y foco en una línea: lo primero que busca un reclutador -->
-      <p appReveal class="mt-6 text-[clamp(1.375rem,3.4vw,2rem)] font-semibold leading-tight tracking-[-0.02em]" style="--i: 2">
-        {{ site.role }} <span class="text-muted">· {{ t(site.focus) }}</span>
-      </p>
-      <p appReveal class="lead mt-4 max-w-2xl" style="--i: 3">{{ t(site.intro) }}</p>
+    <canvas #lienzo aria-hidden="true"></canvas>
 
-      <div appReveal class="mt-10 grid gap-3 min-[420px]:flex min-[420px]:flex-wrap" style="--i: 4">
-        <div class="grid grid-cols-2 gap-3 min-[420px]:contents">
-          <a [href]="i18n.cv().main.href" [attr.download]="i18n.cv().main.file" class="btn btn-solid">{{ i18n.cv().main.label }}</a>
-          <a [href]="i18n.cv().other.href" [attr.download]="i18n.cv().other.file" [attr.hreflang]="i18n.cv().other.lang" [attr.lang]="i18n.cv().other.lang" class="btn btn-ghost">{{ i18n.cv().other.label }}</a>
-        </div>
-        <div class="grid grid-cols-3 gap-3 min-[420px]:contents">
-          <a [href]="site.github" target="_blank" rel="noopener" class="btn btn-ghost">GitHub<span class="sr-only"> {{ t(text.newTab) }}</span></a>
-          <a [href]="site.linkedin" target="_blank" rel="noopener" class="btn btn-ghost">LinkedIn<span class="sr-only"> {{ t(text.newTab) }}</span></a>
-          <a [href]="'mailto:' + site.email" class="btn btn-ghost">Email</a>
+    <section class="escena portada" data-forma="nombre">
+      <div class="marco">
+        <h1 class="nombre">{{ site.name }}</h1>
+        <div class="fila">
+          <p class="rol">{{ t(text.rol) }}</p>
+          <div class="enlaces">
+            <a [href]="i18n.cv().main.href" [attr.download]="i18n.cv().main.file" class="btn btn-solid">{{ i18n.cv().main.label }}</a>
+            <a href="inicio#escenas" class="btn btn-ghost" (click)="baja($event)">{{ t(text.ver) }}</a>
+          </div>
         </div>
       </div>
-
-      <dl appReveal class="mt-16 grid gap-px overflow-hidden rounded-3xl bg-line sm:grid-cols-3" style="--i: 5">
-        @for (f of facts(); track $index) {
-          <div class="bg-card p-6">
-            <dt class="text-sm font-semibold text-muted">{{ f.label }}</dt>
-            <dd class="mt-2 leading-snug">{{ f.text }}</dd>
-          </div>
-        }
-      </dl>
     </section>
 
-    @if (featured) {
-      <section class="wrap" [attr.aria-label]="t(text.featured)">
-        <app-project-card appReveal [project]="featured" size="hero" />
+    <section class="escena" data-forma="campo">
+      <div class="marco arriba">
+        <div class="texto ancho">
+          <h2>{{ t(text.punto) }}</h2>
+          <p class="solo-ancho">{{ t(text.pagos) }}</p>
+          <p class="solo-movil">{{ t(text.pagosMovil) }}</p>
+        </div>
+      </div>
+    </section>
+
+    @for (e of escenas; track e.forma) {
+      <section class="escena" [id]="$first ? 'escenas' : null" [attr.data-forma]="e.forma">
+        <div class="marco" [class.abajo]="e.abajo">
+          <div class="texto" [class.ancho]="e.abajo">
+            <h2>{{ t(e.titulo) }}</h2>
+            @if (e.cifra) { <p class="cifra">{{ t(e.cifra) }}</p> }
+            <p>{{ t(e.texto) }}</p>
+            @if (e.nota) { <p class="nota">{{ t(e.nota) }}</p> }
+            <div class="enlaces">
+              @if (e.demo) {
+                <a [href]="e.demo" target="_blank" rel="noopener" class="btn btn-solid">{{ t(text.demo) }}<span class="sr-only"> {{ t(e.titulo) }} {{ t(text.newTab) }}</span></a>
+              }
+              <a [routerLink]="['/proyectos', e.slug]" class="btn btn-ghost">{{ t(text.proyecto) }}<span class="sr-only">: {{ t(e.titulo) }}</span></a>
+            </div>
+          </div>
+        </div>
       </section>
     }
 
-    <section class="wrap mt-20 sm:mt-28" aria-labelledby="mas-proyectos">
-      <div appReveal class="flex items-end justify-between gap-6">
-        <h2 id="mas-proyectos" class="text-[clamp(1.75rem,5vw,3rem)]">{{ t(text.more) }}</h2>
-        <a routerLink="/proyectos" class="btn-link inline-flex shrink-0 items-center">{{ t(text.seeAll) }} <span aria-hidden="true">&nbsp;›</span></a>
-      </div>
-      <ul appReveal class="rail mt-8" style="--i: 1">
-        @for (p of more; track p.slug) {
-          <li><app-project-card [project]="p" /></li>
+    <section class="vida" data-forma="horizonte">
+      <h2>{{ t(text.mas) }}</h2>
+      <ul>
+        @for (p of resto; track p.slug) {
+          <li>
+            <a [routerLink]="['/proyectos', p.slug]" class="linea">
+              <span class="titulo">{{ t(p.name) }}</span>
+              <span class="dato">{{ p.stack.slice(0, 3).join(', ') }}</span>
+            </a>
+          </li>
         }
       </ul>
-    </section>
 
-    <section class="wrap mt-20 sm:mt-28">
-      <div appReveal class="panel px-6 py-12 text-center sm:px-12 sm:py-20">
-        <h2 class="text-[clamp(2rem,6vw,3.5rem)]">{{ t(text.talk) }}</h2>
-        <p class="lead mx-auto mt-4 max-w-xl">{{ t(site.seeking) }}</p>
-        <div class="mt-8 flex flex-col justify-center gap-3 min-[420px]:flex-row">
-          <a routerLink="/contacto" class="btn btn-solid">{{ t(text.contact) }}</a>
-          <a [href]="site.linkedin" target="_blank" rel="noopener" class="btn btn-ghost">
-            LinkedIn <span aria-hidden="true">↗</span><span class="sr-only">{{ t(text.newTab) }}</span>
-          </a>
-        </div>
+      <h2 class="otra">{{ t(text.trayectoria) }}</h2>
+      <ul>
+        @for (h of hitos; track $index) {
+          <li class="linea">
+            <span class="titulo">{{ t(h.titulo) }}<small>{{ h.lugar }}</small></span>
+            <span class="dato">{{ h.fecha }}</span>
+          </li>
+        }
+      </ul>
+
+      <div class="yo">
+        <img src="avatar.webp" width="237" height="237" loading="lazy" [alt]="t(text.retrato)" class="avatar" />
+        <p>{{ t(text.sobre) }}</p>
       </div>
     </section>
-  `
+
+    <section class="fin" data-forma="punto">
+      <h2>{{ t(text.hablamos) }}</h2>
+      <a [href]="'mailto:' + site.email" class="correo">{{ site.email }}</a>
+      <p>{{ t(site.seeking) }}</p>
+    </section>
+  `,
 })
-export default class Inicio {
+export default class Inicio implements OnDestroy {
   site = site;
   i18n = inject(I18n);
   t = this.i18n.t;
+  sin3d = signal(false);
+  private theme = inject(Theme);
+  private host = inject(ElementRef<HTMLElement>).nativeElement as HTMLElement;
+  private lienzo = viewChild.required<ElementRef<HTMLCanvasElement>>('lienzo');
+  private para: (() => void) | null = null;
+  private destruido = false;
+
   text = {
     ...ui,
-    portrait: { es: 'Retrato de Marcos', en: 'Portrait of Marcos' },
-    featured: { es: 'Proyecto destacado', en: 'Featured project' },
-    more: { es: 'Más proyectos.', en: 'More projects.' },
-    seeAll: { es: 'Ver todos', en: 'See all' },
-    talk: { es: '¿Hablamos?', en: "Let's talk." },
-    contact: { es: 'Contactar', en: 'Get in touch' },
+    rol: {
+      es: 'Junior Data Engineer para banca. Busco prácticas o mi primer empleo en Madrid.',
+      en: 'Junior Data Engineer for banking. Looking for an internship or my first job in Madrid.',
+    },
+    ver: { es: 'Ver proyectos', en: 'See projects' },
+    punto: { es: 'Cada punto es un pago', en: 'Every dot is a payment' },
+    pagos: {
+      es: 'Hay 50.109 en pantalla, los mismos que analicé en mi proyecto de fraude: seis meses de compras de 1.000 clientes ficticios.',
+      en: 'There are 50,109 on screen, the same ones I analysed in my fraud project: six months of purchases by 1,000 fictional customers.',
+    },
+    pagosMovil: {
+      es: 'En el móvil ves la mitad de los 50.109 que analicé en mi proyecto de fraude: seis meses de compras de 1.000 clientes ficticios.',
+      en: 'On a phone you see half of the 50,109 I analysed in my fraud project: six months of purchases by 1,000 fictional customers.',
+    },
+    demo: { es: 'Probar la demo', en: 'Try the demo' },
+    proyecto: { es: 'Ver el proyecto', en: 'See the project' },
+    mas: { es: 'Más proyectos', en: 'More projects' },
+    trayectoria: { es: 'Trayectoria', en: 'Background' },
+    retrato: { es: 'Retrato de Marcos', en: 'Portrait of Marcos' },
+    sobre: {
+      es: 'Me interesa la banca que no se ve: datos limpios, pagos que no se pierden y decisiones que se pueden explicar.',
+      en: "I'm drawn to the side of banking nobody sees: clean data, payments that never get lost and decisions that can be explained.",
+    },
+    hablamos: { es: '¿Hablamos?', en: "Let's talk" },
   };
-  first = site.name.split(' ').slice(0, 2).join(' ');
-  last = site.name.split(' ').slice(2).join(' ');
-  featured = projects.find((p) => p.featured);
-  more = projects.filter((p) => !p.featured).slice(0, 3);
-  facts = computed(() => {
-    const t = this.t;
-    const edu = site.education[0];
-    const job = site.experience[0];
-    return [
-      { label: t({ es: 'Ahora', en: 'Now' }), text: t(edu.title) + ' · ' + edu.center },
-      { label: t({ es: 'Antes', en: 'Before' }), text: t({ es: 'DAM · Prácticas en ', en: 'DAM · Internship at ' }) + job.company },
-      { label: t({ es: 'Busco', en: 'Looking for' }), text: t({ es: 'Prácticas o primer empleo · ', en: 'Internship or first job · ' }) + t(site.availability) },
-    ];
-  });
+
+  escenas = (
+    [
+      {
+        forma: 'capas',
+        slug: 'banking-lakehouse',
+        titulo: { es: 'Primero, limpiar', en: 'First, clean up' },
+        cifra: { es: '746', en: '746' },
+        texto: {
+          es: 'filas sucias, apartadas en cuarentena con su motivo. Los pagos válidos pasan por tres capas: una copia fiel, una versión limpia y unas tablas listas para analizar.',
+          en: 'bad rows, set aside in quarantine with a reason. Valid payments go through three layers: a faithful copy, a clean version and tables ready for analysis.',
+        },
+        nota: { es: 'PySpark, Delta Lake, pytest', en: 'PySpark, Delta Lake, pytest' },
+      },
+      {
+        forma: 'globo',
+        slug: 'banking-lakehouse',
+        titulo: { es: 'Después, encontrar el fraude', en: 'Then, find the fraud' },
+        cifra: { es: '13/13', en: '13/13' },
+        texto: {
+          es: 'ataques detectados y el 99,9 % del dinero defraudado, frenado. La regla simple solo cazaba 4.',
+          en: 'attacks detected and 99.9% of the stolen money stopped. The simple rule caught only 4.',
+        },
+        nota: {
+          es: 'Límites: datos sintéticos, y de cada 100 alertas 43 son fraude de verdad.',
+          en: 'Limits: synthetic data, and 43 out of every 100 alerts are real fraud.',
+        },
+      },
+      {
+        forma: 'anillo',
+        slug: 'credit-scoring',
+        titulo: { es: 'Un crédito que se explica', en: 'Credit that explains itself' },
+        cifra: { es: '77 %', en: '77%' },
+        texto: {
+          es: 'de los impagos se evitarían revisando al 47 % de los clientes. Y cada decisión llega con sus motivos en lenguaje claro.',
+          en: 'of defaults would be avoided by reviewing 47% of customers. And every decision comes with its reasons in plain language.',
+        },
+        nota: { es: 'LightGBM, SHAP, scikit-learn', en: 'LightGBM, SHAP, scikit-learn' },
+      },
+      {
+        forma: 'rio',
+        slug: 'pagos-tarjeta',
+        abajo: true,
+        titulo: { es: 'Pagos en tiempo real, 0 perdidos', en: 'Real-time payments, 0 lost' },
+        texto: {
+          es: 'Probado con 102.000 mensajes, también al matar el programa que los guarda en mitad del tráfico.',
+          en: 'Tested with 102,000 messages, even when the program that stores them is killed mid-traffic.',
+        },
+        nota: { es: 'Kafka, HDFS, Hive, Docker', en: 'Kafka, HDFS, Hive, Docker' },
+      },
+      {
+        forma: 'ley',
+        slug: 'rag-pdfs',
+        titulo: { es: 'Una IA que cita la ley', en: 'An AI that cites the law' },
+        texto: {
+          es: 'Pregunta al Estatuto de los Trabajadores y responde con el artículo y la página exacta del BOE. Si no está en la ley, lo dice en lugar de inventar.',
+          en: "Ask the Spanish Workers' Statute and it answers with the exact article and page. If the law doesn't cover it, it says so instead of making things up.",
+        },
+        nota: { es: 'LangChain, ChromaDB, BM25, Gemini', en: 'LangChain, ChromaDB, BM25, Gemini' },
+      },
+    ] as Escena[]
+  ).map((e) => ({ ...e, demo: e.forma === 'capas' ? undefined : projects.find((p) => p.slug === e.slug)?.demo }));
+
+  resto = projects.filter((p) => !this.escenas.some((e) => e.slug === p.slug));
+  hitos = [
+    { titulo: site.education[0].title, lugar: site.education[0].center, fecha: site.education[0].period },
+    { titulo: site.experience[0].title, lugar: site.experience[0].company, fecha: site.experience[0].period },
+    { titulo: site.education[1].title, lugar: site.education[1].center, fecha: site.education[1].period },
+  ];
+
+  constructor() {
+    afterNextRender(async () => {
+      // El nombre se dibuja con la letra Archivo: se espera a que cargue, como mucho 1,5 s
+      await Promise.race([
+        document.fonts.load('800 100px Archivo', site.name).catch(() => []),
+        new Promise((r) => setTimeout(r, 1500)),
+      ]);
+      if (this.destruido) return;
+      this.para = particulas({
+        lienzo: this.lienzo().nativeElement,
+        secciones: [...this.host.querySelectorAll<HTMLElement>('[data-forma]')],
+        nombre: site.name,
+        oscuro: () => this.theme.dark(),
+      });
+      this.sin3d.set(!this.para);
+    });
+  }
+
+  baja(e: Event) {
+    e.preventDefault();
+    const calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('escenas')?.scrollIntoView({ behavior: calma ? 'auto' : 'smooth' });
+  }
+
+  ngOnDestroy() {
+    this.destruido = true;
+    this.para?.();
+  }
 }

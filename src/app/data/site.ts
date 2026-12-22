@@ -153,6 +153,11 @@ export const site = {
       items: ['OpenCV', 'face_recognition'].map((name) => ({ name, learning: false })),
     },
     {
+      // En aprendizaje: lo mismo que dice el perfil de GitHub
+      category: { es: 'Orquestación y modelado', en: 'Orchestration and modelling' },
+      items: ['Apache Airflow', 'dbt'].map((name) => ({ name, learning: true })),
+    },
+    {
       category: 'Mainframe',
       items: [{ name: 'COBOL', learning: true }],
     },

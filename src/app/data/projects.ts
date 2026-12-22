@@ -284,6 +284,13 @@ export const projects: Project[] = [
         },
       },
       {
+        title: { es: 'Versión para Anna', en: 'Anna edition' },
+        text: {
+          es: 'Una segunda versión para la plataforma Anna que sirve sin IA: el Estatuto por artículos con buscador y notas, un glosario de 127 términos, 8 guías paso a paso y 10 calculadoras, como la del finiquito. Preguntar a la IA es un extra y enseña lo que cuesta antes de usarlo.',
+          en: 'A second version for the Anna platform that is useful without AI: the Statute by article with search and notes, a 127-term glossary, 8 step-by-step guides and 10 calculators, such as final settlement pay. Asking the AI is an extra and shows its cost before you use it.',
+        },
+      },
+      {
         title: { es: 'Interfaz y pruebas', en: 'Interface and tests' },
         text: {
           es: 'Interfaz en Streamlit con tema claro y oscuro, respuesta palabra a palabra y enlace a la página del BOE. 47 tests unitarios, tests de principio a fin con el modelo real y despliegue en Docker y Codespaces.',

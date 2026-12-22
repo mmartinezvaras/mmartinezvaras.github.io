@@ -23,6 +23,8 @@ Para probarlo en el móvil, arranca con `npx ng serve --host 0.0.0.0` y abre `ht
 | Colores, tipografía, botones, tarjetas, animaciones | `src/styles.css` |
 | Cabecera, barra de pestañas (móvil) y pie | `src/app/core/layout/` |
 | Páginas | `src/app/pages/` |
+| Portada (textos de cada escena) | `src/app/pages/inicio/inicio.ts` |
+| Portada (animación de puntos, WebGL sin librerías) | `src/app/pages/inicio/particulas.ts` |
 | CV descargable | `public/Marcos_Maria_Martinez_Varas_BigData_IA.pdf` y `..._EN.pdf` (fuente en `cv/`; si cambias el nombre, actualiza `cv` y `cvEn` en `site.ts`) |
 | Idioma (ES/EN) | `src/app/core/i18n.ts` |
 
