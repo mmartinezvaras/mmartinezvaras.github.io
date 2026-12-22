@@ -61,7 +61,7 @@ h1 { margin: 0; font-size: 22pt; line-height: 1.1; font-weight: 700; letter-spac
 }
 .availability strong { color: var(--green); }
 
-/* Teléfono: solo en la versión privada (build.mjs añade ?private) */
+/* Teléfono: solo en la versión privada (build.mjs lo pasa en ?private=) */
 .phone { display: none; }
 .private .phone { display: inline; }
 

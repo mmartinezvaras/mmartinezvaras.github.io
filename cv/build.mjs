@@ -9,6 +9,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const cvDir = dirname(fileURLToPath(import.meta.url));
 const root = resolve(cvDir, '..');
 const outDir = join(cvDir, 'out'); // ignorada por git: aquí van las versiones con teléfono
+// Teléfono de las versiones privadas: una línea en cv/telefono.txt, ignorado por git
+const telFile = join(cvDir, 'telefono.txt');
+const tel = existsSync(telFile) ? readFileSync(telFile, 'utf8').trim() : '';
 const base = 'Marcos_Maria_Martinez_Varas_BigData_IA';
 
 const builds = [
@@ -47,8 +50,10 @@ const browser = findBrowser();
 mkdirSync(outDir, { recursive: true });
 let ok = true;
 
-for (const b of builds) {
-  const url = pathToFileURL(join(cvDir, b.src)).href + (b.private ? '?private' : '');
+if (!tel) console.log('Sin cv/telefono.txt: solo se generan los PDF públicos.');
+
+for (const b of builds.filter((x) => tel || !x.private)) {
+  const url = pathToFileURL(join(cvDir, b.src)).href + (b.private ? '?private=' + encodeURIComponent(tel) : '');
   rmSync(b.out, { force: true });
   execFileSync(browser, [
     '--headless=new',

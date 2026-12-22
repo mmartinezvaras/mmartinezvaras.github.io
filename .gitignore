@@ -49,3 +49,4 @@ graphify-out/
 
 # CV: versión privada con teléfono (solo local)
 cv/out/
+cv/telefono.txt
