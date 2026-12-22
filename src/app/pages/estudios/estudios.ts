@@ -1,12 +1,14 @@
 import { Component, inject } from '@angular/core';
 import { I18n, ui } from '../../core/i18n';
 import { Reveal } from '../../core/reveal';
+import { Fondo } from '../../core/ui/fondo';
 import { site } from '../../data/site';
 
 @Component({
   selector: 'app-estudios',
-  imports: [Reveal],
+  imports: [Fondo, Reveal],
   template: `
+    <app-fondo forma="rio" />
     <section class="wrap pt-12 sm:pt-24">
       <p appReveal class="eyebrow">{{ t(text.eyebrow) }}</p>
       <h1 appReveal class="display mt-3 max-w-[12ch]" style="--i: 1">{{ t(text.title) }}</h1>
@@ -48,9 +50,9 @@ import { site } from '../../data/site';
           @for (c of site.certifications; track $index) {
             <li appReveal [style.--i]="$index">
               <!-- Fila compacta: insignia a la izquierda, texto a la derecha; toda la tarjeta enlaza a Credly -->
-              <article [class]="c.url ? 'card' : 'panel'" class="flex h-full items-center gap-5 py-5 pl-5 pr-10">
+              <article [class]="c.url ? 'card' : 'panel'" class="flex h-full items-center gap-5 py-5 pr-10">
                 @if (c.image) {
-                  <img class="size-[72px] flex-none rounded-xl" [src]="c.image" alt="" width="72" height="72" loading="lazy" decoding="async" />
+                  <img class="size-[72px] flex-none" [src]="c.image" alt="" width="72" height="72" loading="lazy" decoding="async" />
                 }
                 <div class="min-w-0">
                   <h3 class="text-[1.0625rem] font-semibold leading-snug">
@@ -78,7 +80,7 @@ import { site } from '../../data/site';
       <h2 appReveal id="idiomas" class="text-[clamp(1.75rem,5vw,3rem)]">{{ t(text.languages) }}</h2>
       <ul class="mt-8 grid gap-3 sm:grid-cols-2 md:gap-5 lg:grid-cols-3">
         @for (lang of site.languages; track $index) {
-          <li appReveal class="panel px-6 py-5" [style.--i]="$index">
+          <li appReveal class="panel py-5" [style.--i]="$index">
             <p class="text-[1.0625rem] font-semibold">{{ t(lang.name) }}</p>
             <p class="mt-1 text-sm text-muted">{{ t(lang.level) }}</p>
           </li>

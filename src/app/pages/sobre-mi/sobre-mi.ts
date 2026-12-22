@@ -2,12 +2,14 @@ import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18n } from '../../core/i18n';
 import { Reveal } from '../../core/reveal';
+import { Fondo } from '../../core/ui/fondo';
 import { site } from '../../data/site';
 
 @Component({
   selector: 'app-sobre-mi',
-  imports: [RouterLink, Reveal],
+  imports: [Fondo, RouterLink, Reveal],
   template: `
+    <app-fondo forma="horizonte" />
     <section class="wrap grid gap-10 pt-12 sm:pt-24 md:grid-cols-[1fr_auto] md:items-end">
       <div>
         <p appReveal class="eyebrow">{{ t(text.eyebrow) }}</p>

@@ -4,7 +4,7 @@ import { Project } from '../../data/projects';
 import { I18n, ui } from '../i18n';
 
 // Tarjeta de proyecto. Orden de lectura pensado para alguien no técnico:
-// 1) el problema, 2) qué consigue (el único elemento en color de acento), 3) cómo está hecho, discreto.
+// 1) el problema, 2) qué consigue (en grande), 3) cómo está hecho, discreto.
 // 'hero' es el proyecto principal; 'tile' el resto.
 @Component({
   selector: 'app-project-card',
