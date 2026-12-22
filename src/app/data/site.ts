@@ -9,8 +9,8 @@ export const site = {
   focus: { es: 'Big Data e IA generativa', en: 'Big Data and Generative AI' },
   tagline: { es: 'Convierto datos en decisiones.', en: 'I turn data into decisions.' },
   intro: {
-    es: 'Técnico Superior en DAM con prácticas en Minsait (Indra Group) y estudiante del máster en Big Data, IA aplicada e IA generativa de U-tad. He construido un lakehouse con PySpark y Delta Lake que detecta fraude, un pipeline en tiempo real con Kafka, HDFS y Hive, un modelo de riesgo de crédito explicable y un asistente con IA generativa que cita sus fuentes, y estoy aprendiendo COBOL para conectar los sistemas de siempre con la tecnología de hoy.',
-    en: "Higher Technician in Multiplatform Application Development (DAM) with an internship at Minsait (Indra Group), currently studying a Master's in Big Data, Applied AI and Generative AI at U-tad. I've built a PySpark and Delta Lake lakehouse that detects fraud, a real-time pipeline with Kafka, HDFS and Hive, an explainable credit risk model and a generative AI assistant that cites its sources, and I'm learning COBOL to connect long-standing systems with today's technology.",
+    es: 'Técnico Superior en DAM con prácticas en Minsait (Indra Group) y estudiante del máster de FP en Big Data, IA aplicada e IA generativa de U-tad. He construido un lakehouse con PySpark y Delta Lake que detecta fraude, un pipeline en tiempo real con Kafka, HDFS y Hive, un modelo de riesgo de crédito explicable y un asistente con IA generativa que cita sus fuentes, y estoy aprendiendo COBOL para conectar los sistemas de siempre con la tecnología de hoy.',
+    en: "Higher Technician in Multiplatform Application Development (DAM) with an internship at Minsait (Indra Group), currently studying a vocational Master's (máster de FP) in Big Data, Applied AI and Generative AI at U-tad. I've built a PySpark and Delta Lake lakehouse that detects fraud, a real-time pipeline with Kafka, HDFS and Hive, an explainable credit risk model and a generative AI assistant that cites its sources, and I'm learning COBOL to connect long-standing systems with today's technology.",
   },
   cv: 'Marcos_Maria_Martinez_Varas_BigData_IA.pdf',
   // Nombre con el que se guarda el CV al descargarlo
@@ -28,7 +28,7 @@ export const site = {
   },
   email: 'mmartinezvaras@icloud.com',
   github: 'https://github.com/mmartinezvaras',
-  linkedin: 'https://www.linkedin.com/in/marcos-mar%C3%ADa-mart%C3%ADnez-varas-b5156b3a3/',
+  linkedin: 'https://www.linkedin.com/in/marcosmartinezvaras/',
   interests: [
     {
       title: 'Big Data',
@@ -54,16 +54,16 @@ export const site = {
   ],
   education: [
     {
-      period: '2026 – 2027',
+      period: 'Sep 2026 – Jun 2027',
       title: {
-        es: 'Máster en Big Data, IA aplicada e IA generativa',
-        en: "Master's in Big Data, Applied AI and Generative AI",
+        es: 'Máster de FP en Big Data, IA aplicada e IA generativa',
+        en: "Vocational Master's (Máster de FP) in Big Data, Applied AI and Generative AI",
       },
       center: 'U-tad',
       current: true,
     },
     {
-      period: '2024 – 2026',
+      period: 'Sep 2024 – Jun 2026',
       title: {
         es: 'Técnico Superior en Desarrollo de Aplicaciones Multiplataforma (DAM)',
         en: 'Higher Technician in Multiplatform Application Development (DAM)',
@@ -75,11 +75,11 @@ export const site = {
   experience: [
     {
       period: 'Mar – Jun 2026',
-      title: { es: 'Prácticas de desarrollo · 4 meses', en: 'Software Development Intern · 4 months' },
+      title: { es: 'Desarrollador full-stack (prácticas) · 4 meses', en: 'Full-Stack Developer (internship) · 4 months' },
       company: 'Minsait (Indra Group)',
       text: {
-        es: 'Desarrollo front-end con Angular, Tailwind CSS y JavaScript y tareas de back-end con Java y Spring Boot, dentro de un equipo de desarrollo profesional y con sus flujos reales: Git, revisiones y entregas por tareas.',
-        en: "Front-end development with Angular, Tailwind CSS and JavaScript, plus back-end tasks with Java and Spring Boot, as part of a professional development team and within its real workflow: Git, reviews and task-based delivery.",
+        es: 'Participé en el desarrollo de una aplicación web para gestionar y generar credenciales: back-end y APIs REST con Java y Spring Boot, y front-end con Angular, TypeScript y Tailwind CSS. Dentro de un equipo profesional y con sus flujos reales: Git, revisiones y entregas por tareas.',
+        en: 'Helped build a web application to manage and generate credentials: back-end and REST APIs with Java and Spring Boot, and a front-end with Angular, TypeScript and Tailwind CSS. As part of a professional team and within its real workflow: Git, reviews and task-based delivery.',
       },
     },
   ],
