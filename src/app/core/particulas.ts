@@ -207,8 +207,8 @@ void main(){
   vec4 p=vec4(mix(a.xy/a.w,b.xy/b.w,t),0.,mix(a.w,b.w,t));
   float lio=sin(3.14159*t)*uGiro;
   p.x+=lio*.2*sin(aR.y*6.283+p.y*3.+uS*.5)/max(uAsp,.6);p.y+=lio*.26*cos(aR.z*6.283+p.x*3.);
-  vec2 d=(p.xy-uM.xy)*vec2(uAsp,1.);float f=exp(-dot(d,d)*88.)*uM.z;
-  p.xy+=(normalize(d+1e-4)*.065+vec2(-d.y,d.x)*1.1)*f*(.5+aR.w)/vec2(uAsp,1.);
+  vec2 d=(p.xy-uM.xy)*vec2(uAsp,1.);float f=exp(-dot(d,d)*22.)*uM.z;
+  p.xy+=(normalize(d+1e-4)*.13+vec2(-d.y,d.x)*1.1)*f*(.5+aR.w)/vec2(uAsp,1.);
   p.xy+=.0025*vec2(sin(uS+aR.y*40.),cos(uS*.8+aR.z*40.));
   vB=mix(aA.w,aB.w,t);
   if(p.w<.15)vB=0.;
