@@ -14,7 +14,7 @@ import { site } from '../../data/site';
       <h1 appReveal class="display mt-3" style="--i: 1">{{ t(text.title) }}</h1>
       <p appReveal class="lead mt-5 max-w-2xl" style="--i: 2">{{ t(site.seeking) }} {{ t(site.availability) }}.</p>
 
-      <div class="mt-12 grid gap-5 md:grid-cols-2">
+      <div data-corte class="mt-12 grid gap-5 md:grid-cols-2">
         <!-- min-w-0: sin él, el email largo ensancha la columna y desborda a 390px -->
         <div class="flex min-w-0 flex-col gap-5">
           <ul appReveal class="panel overflow-hidden" [attr.aria-label]="t(text.channels)">

@@ -39,7 +39,7 @@ import { projects } from '../../data/projects';
         </header>
 
         <!-- 2. Qué consigue: el dato, en grande -->
-        <section class="wrap mt-12 sm:mt-16" aria-labelledby="consigue">
+        <section data-corte class="wrap mt-12 sm:mt-16" aria-labelledby="consigue">
           <div appReveal class="panel px-6 py-10 sm:p-14">
             <h2 id="consigue" class="text-sm font-semibold tracking-normal text-muted">{{ t(text.achieves) }}</h2>
             <p class="impact mt-4 text-[clamp(3rem,13vw,6.5rem)]">{{ t(p.impact.value) }}</p>
