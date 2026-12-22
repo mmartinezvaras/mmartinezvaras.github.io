@@ -15,7 +15,7 @@ import { notes } from '../../data/notes';
       <p appReveal class="lead mt-5 max-w-2xl" style="--i: 2">{{ t(text.lead) }}</p>
     </section>
 
-    <div class="wrap mt-12 sm:mt-16">
+    <div data-corte class="wrap mt-12 sm:mt-16">
       @for (n of notes; track n.slug) {
         <article appReveal class="max-w-[42rem] border-t py-10 sm:py-14">
           <p class="text-sm text-muted">

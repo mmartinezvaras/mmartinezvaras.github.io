@@ -267,8 +267,8 @@
   .chip[aria-pressed='true'] { background: var(--fg); color: var(--bg); }
 
   /* ---------- Superficies: .panel es estático, .card es pulsable ---------- */
-  /* Como las líneas de la portada: sin caja, con una raya arriba. El fondo opaco tapa los puntos. */
-  .panel, .card { position: relative; border-top: 1px solid var(--line); background: var(--bg); }
+  /* Como las líneas de la portada: sin caja ni fondo, solo una raya arriba */
+  .panel, .card { position: relative; border-top: 1px solid var(--line); }
   .card { transition: border-color 150ms ease; }
   .card:active { border-color: var(--fg); }
   /* Enlace que cubre toda la tarjeta sin anidar enlaces */

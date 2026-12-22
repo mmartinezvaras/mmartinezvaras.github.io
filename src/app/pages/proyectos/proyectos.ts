@@ -23,9 +23,10 @@ import { Area, areaLabels, areas, projects } from '../../data/projects';
       </div>
       <p class="sr-only" aria-live="polite">{{ count() }}</p>
     </section>
+    <div data-corte class="mt-8"></div>
 
     @if (featured()) {
-      <section class="wrap mt-8" [attr.aria-label]="t(text.featured)">
+      <section class="wrap" [attr.aria-label]="t(text.featured)">
         <app-project-card appReveal [project]="featured()!" size="hero" />
       </section>
     }

@@ -175,13 +175,13 @@ const modo: Record<Forma | 'nube', number[]> = {
   nueve: [6, 0.42, 0, 0.9, 0, 0.44, 0.5],
 };
 
-// En las páginas interiores todas van arriba a la derecha, salvo los paisajes, que ocupan el ancho
+// En las páginas interiores el lienzo es la cabecera: a la derecha y centradas, salvo los paisajes
 const sitioFondo = (f: Forma | 'nube'): number[] => {
   const m = modo[f];
   if (f === 'horizonte' || f === 'campo' || f === 'nube') return m;
-  if (f === 'rio') return [5, 0, 0.42, 1, 0, 0.5, 0.7];
-  if (f === 'punto') return [7, 0.55, 0.2, 1.9, 0.5, 0.45, 1.1];
-  return [m[0], 0.56, 0.2, 0.62, 0.45, 0.5, 0.36];
+  if (f === 'rio') return [5, 0, 0.05, 1.7, 0, 0, 1.1];
+  if (f === 'punto') return [7, 0.55, 0, 3.4, 0.5, 0, 2.4];
+  return [m[0], 0.56, 0, 0.92, 0.45, 0, 0.7];
 };
 
 const ajuste = (f: Forma | 'nube', bajo: number) => (['capas', 'globo', 'anillo', 'ley'].includes(f) ? 0.1 * bajo : 0);
@@ -305,6 +305,11 @@ export function particulas({ lienzo, secciones, nombre: texto, oscuro, fondo = f
   const o = { signal: fin.signal, passive: true };
   const ro = new ResizeObserver(mideTopes);
   ro.observe(document.body);
+  // En las páginas interiores el alto del lienzo depende del texto de la cabecera
+  const roLienzo = new ResizeObserver(() => {
+    if (lienzo.clientWidth !== W || lienzo.clientHeight !== H) mide();
+  });
+  if (fondo) roLienzo.observe(lienzo);
   const raton = { x: 9, y: 9, X: 9, Y: 9, f: 0, F: 0 };
   addEventListener('resize', mide, o);
   addEventListener('pointermove', (e) => {
@@ -381,6 +386,7 @@ export function particulas({ lienzo, secciones, nombre: texto, oscuro, fondo = f
       cancelAnimationFrame(id);
       fin.abort();
       ro.disconnect();
+      roLienzo.disconnect();
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     },
     cambia: (forma) => {

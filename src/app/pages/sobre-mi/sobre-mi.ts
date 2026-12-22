@@ -23,7 +23,7 @@ import { site } from '../../data/site';
       </figure>
     </section>
 
-    <section class="wrap mt-16 sm:mt-24" aria-labelledby="intereses">
+    <section data-corte class="wrap mt-16 sm:mt-24" aria-labelledby="intereses">
       <h2 appReveal id="intereses" class="text-[clamp(1.75rem,5vw,3rem)]">{{ t(text.drives) }}</h2>
       <ul class="mt-8 grid gap-3 md:grid-cols-3 md:gap-5">
         @for (item of site.interests; track $index; let i = $index) {

@@ -14,7 +14,7 @@ import { site } from '../../data/site';
       <h1 appReveal class="display mt-3 max-w-[12ch]" style="--i: 1">{{ t(text.title) }}</h1>
     </section>
 
-    <section class="wrap mt-14 sm:mt-20" aria-labelledby="experiencia">
+    <section data-corte class="wrap mt-14 sm:mt-20" aria-labelledby="experiencia">
       <h2 appReveal id="experiencia" class="text-[clamp(1.75rem,5vw,3rem)]">{{ t(text.experience) }}</h2>
       <ol class="mt-8">
         @for (job of site.experience; track job.company) {

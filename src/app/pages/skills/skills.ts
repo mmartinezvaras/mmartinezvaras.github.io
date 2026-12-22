@@ -14,7 +14,7 @@ import { site } from '../../data/site';
       <h1 appReveal class="display mt-3" style="--i: 1">{{ t(text.title) }}</h1>
       <p appReveal class="lead mt-5 max-w-2xl" style="--i: 2">{{ t(text.lead) }}</p>
 
-      <div class="mt-12 grid gap-3 md:grid-cols-2 md:gap-5">
+      <div data-corte class="mt-12 grid gap-3 md:grid-cols-2 md:gap-5">
         @for (group of site.skills; track $index; let i = $index) {
           <section appReveal class="panel px-6 py-7 sm:p-8" [style.--i]="i % 2">
             <h2 class="text-2xl">{{ t(group.category) }}</h2>
