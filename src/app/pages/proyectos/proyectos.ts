@@ -1,13 +1,15 @@
 import { Component, DestroyRef, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { I18n } from '../../core/i18n';
 import { Reveal } from '../../core/reveal';
+import { Fondo } from '../../core/ui/fondo';
 import { ProjectCard } from '../../core/ui/project-card';
 import { Area, areaLabels, areas, projects } from '../../data/projects';
 
 @Component({
   selector: 'app-proyectos',
-  imports: [Reveal, ProjectCard],
+  imports: [Fondo, Reveal, ProjectCard],
   template: `
+    <app-fondo forma="nueve" />
     <section class="wrap pt-12 sm:pt-24">
       <p appReveal class="eyebrow">{{ t(text.eyebrow) }}</p>
       <h1 appReveal class="display mt-3 max-w-[12ch]" style="--i: 1">{{ t(text.title) }}</h1>

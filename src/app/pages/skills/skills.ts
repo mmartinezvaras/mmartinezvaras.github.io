@@ -1,12 +1,14 @@
 import { Component, inject } from '@angular/core';
 import { I18n } from '../../core/i18n';
 import { Reveal } from '../../core/reveal';
+import { Fondo } from '../../core/ui/fondo';
 import { site } from '../../data/site';
 
 @Component({
   selector: 'app-skills',
-  imports: [Reveal],
+  imports: [Fondo, Reveal],
   template: `
+    <app-fondo forma="capas" />
     <section class="wrap pt-12 sm:pt-24">
       <p appReveal class="eyebrow">Skills</p>
       <h1 appReveal class="display mt-3" style="--i: 1">{{ t(text.title) }}</h1>
@@ -18,7 +20,7 @@ import { site } from '../../data/site';
             <h2 class="text-2xl">{{ t(group.category) }}</h2>
             <ul class="mt-5 flex flex-wrap gap-2">
               @for (item of group.items; track $index) {
-                <li class="rounded-full bg-bg px-3.5 py-1.5 text-[0.9375rem]">
+                <li class="border bg-bg px-3.5 py-1.5 text-[0.9375rem]">
                   {{ t(item.name) }}
                   @if (item.learning) {
                     <span class="ml-1 text-sm text-muted">· {{ t(text.learning) }}</span>

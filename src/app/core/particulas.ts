@@ -1,4 +1,5 @@
-// Motor de la portada: los mismos puntos (uno por pago) cambian de forma al hacer scroll.
+// Motor de los puntos. En la portada (uno por pago) cambian de forma al hacer scroll;
+// en las páginas interiores forman una sola figura junto al título (ver core/ui/fondo.ts).
 // WebGL a pelo, sin librerías. Las cifras salen del README de banking-lakehouse-pyspark:
 // 50.109 pagos válidos y, aparte, 746 filas en cuarentena, que solo se ven en la escena de limpieza.
 
@@ -7,7 +8,7 @@ const SUCIAS = 746;
 const ATAQUES = 13;
 const TOTAL = PAGOS + SUCIAS;
 
-export type Forma = 'nombre' | 'campo' | 'capas' | 'globo' | 'anillo' | 'rio' | 'ley' | 'horizonte' | 'punto';
+export type Forma = 'nombre' | 'campo' | 'capas' | 'globo' | 'anillo' | 'rio' | 'ley' | 'horizonte' | 'punto' | 'nueve';
 type Punto = number[]; // x, y, z, brillo (más de 2 = punto destacado, con halo)
 
 const az = Math.random;
@@ -139,6 +140,14 @@ function ley(): Float32Array {
 
 const punto = () => crea(() => [...esfera(0.17 * Math.cbrt(az())), 0.5]);
 
+// Nueve esferas: los nueve proyectos
+const nueve = () =>
+  crea((i) => {
+    const n = i % 9;
+    const [x, y, z] = esfera(0.2 + az() * 0.04);
+    return [((n % 3) - 1) * 0.68 + x, (Math.floor(n / 3) - 1) * 0.68 + y, z, 0.3 + az() * 0.4];
+  });
+
 const formas: Record<Exclude<Forma, 'nombre'>, () => Float32Array> = {
   campo: terreno(-0.62, 0.5, 0.7),
   capas,
@@ -148,6 +157,7 @@ const formas: Record<Exclude<Forma, 'nombre'>, () => Float32Array> = {
   ley,
   horizonte: terreno(-0.95, 0.1, 0.25),
   punto,
+  nueve,
 };
 
 // Movimiento y sitio de cada forma: [tipo, x, y, escala] en pantalla ancha y [x, y, escala] en estrecha
@@ -162,6 +172,16 @@ const modo: Record<Forma | 'nube', number[]> = {
   ley: [6, 0.42, 0, 0.92, 0, 0.44, 0.5],
   horizonte: [1, 0, 0, 1, 0, 0, 1],
   punto: [7, 0, 0.3, 1, 0, 0.3, 0.8],
+  nueve: [6, 0.42, 0, 0.9, 0, 0.44, 0.5],
+};
+
+// En las páginas interiores todas van arriba a la derecha, salvo los paisajes, que ocupan el ancho
+const sitioFondo = (f: Forma | 'nube'): number[] => {
+  const m = modo[f];
+  if (f === 'horizonte' || f === 'campo' || f === 'nube') return m;
+  if (f === 'rio') return [5, 0, 0.42, 1, 0, 0.5, 0.7];
+  if (f === 'punto') return [7, 0.55, 0.2, 1.9, 0.5, 0.45, 1.1];
+  return [m[0], 0.56, 0.2, 0.62, 0.45, 0.5, 0.36];
 };
 
 const ajuste = (f: Forma | 'nube', bajo: number) => (['capas', 'globo', 'anillo', 'ley'].includes(f) ? 0.1 * bajo : 0);
@@ -210,10 +230,16 @@ export interface Opciones {
   secciones: HTMLElement[]; // cada una con data-forma
   nombre: string;
   oscuro: () => boolean;
+  fondo?: boolean; // página interior: una sola forma, quieta en lo alto de la página
 }
 
-/** Arranca la animación. Devuelve la función que la para, o null si no hay WebGL. */
-export function particulas({ lienzo, secciones, nombre: texto, oscuro }: Opciones): (() => void) | null {
+export interface Motor {
+  para: () => void;
+  cambia: (forma: Forma) => void; // solo con fondo: pasa a otra forma
+}
+
+/** Arranca la animación. Devuelve sus mandos, o null si no hay WebGL. */
+export function particulas({ lienzo, secciones, nombre: texto, oscuro, fondo = false }: Opciones): Motor | null {
   const gl = lienzo.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: true });
   if (!gl) return null;
   const pr = gl.createProgram();
@@ -283,7 +309,7 @@ export function particulas({ lienzo, secciones, nombre: texto, oscuro }: Opcione
   addEventListener('resize', mide, o);
   addEventListener('pointermove', (e) => {
     raton.X = (e.clientX / W) * 2 - 1;
-    raton.Y = 1 - (e.clientY / H) * 2;
+    raton.Y = 1 - ((e.clientY - lienzo.getBoundingClientRect().top) / H) * 2;
     if (raton.x > 5) { raton.x = raton.X; raton.y = raton.Y; }
     raton.F = 1;
   }, o);
@@ -292,7 +318,8 @@ export function particulas({ lienzo, secciones, nombre: texto, oscuro }: Opcione
     addEventListener(ev, (e) => { if (e.pointerType !== 'mouse') raton.F = 0; }, o);
 
   const quieto = matchMedia('(prefers-reduced-motion: reduce)');
-  const t0 = performance.now();
+  let t0 = performance.now();
+  const sitio = (f: Forma | 'nube') => (fondo ? sitioFondo(f) : modo[f]);
   let antes = t0;
   let etapa: number | null = null;
   let id = 0;
@@ -300,6 +327,11 @@ export function particulas({ lienzo, secciones, nombre: texto, oscuro }: Opcione
     const ahora = Math.max(marca, t0);
     const dt = Math.min(Math.max(ahora - antes, 0) / 1000, 0.1);
     antes = ahora;
+    // Fondo ya fuera de la vista: no se dibuja
+    if (fondo && scrollY > H) {
+      id = requestAnimationFrame(dibuja);
+      return;
+    }
     let meta = 0;
     for (let i = 1; i < topes.length; i++) {
       const v = Math.min(Math.max((scrollY - topes[i] + H) / H, 0), 1);
@@ -316,11 +348,11 @@ export function particulas({ lienzo, secciones, nombre: texto, oscuro }: Opcione
     raton.x += (raton.X - raton.x) * 0.14;
     raton.y += (raton.Y - raton.y) * 0.14;
     raton.f += (raton.F - raton.f) * 0.07;
-    const a = modo[orden[i]];
-    const b = modo[orden[i + 1]];
+    const a = sitio(orden[i]);
+    const b = sitio(orden[i + 1]);
     const e = estrecho ? 4 : 1;
     // Pantallas estrechas y bajas (móviles pequeños): formas algo menores y más arriba
-    const bajo = estrecho && H < 760 ? 1 : 0;
+    const bajo = !fondo && estrecho && H < 760 ? 1 : 0;
     une(lA, buf[i]);
     une(lB, buf[i + 1]);
     gl.uniform1f(U.t, g - i);
@@ -339,15 +371,27 @@ export function particulas({ lienzo, secciones, nombre: texto, oscuro }: Opcione
     // En pantallas estrechas se dibuja la mitad de los pagos, para que un móvil vaya fluido
     gl.drawArrays(gl.POINTS, 0, estrecho ? Math.ceil(PAGOS / 2) + SUCIAS : TOTAL);
     // En la última escena los puntos suben con la página, para no tapar el texto ni el pie
-    lienzo.style.transform = `translateY(${Math.min(topes[topes.length - 1] - scrollY, 0)}px)`;
+    if (!fondo) lienzo.style.transform = `translateY(${Math.min(topes[topes.length - 1] - scrollY, 0)}px)`;
     id = requestAnimationFrame(dibuja);
   };
   id = requestAnimationFrame(dibuja);
 
-  return () => {
-    cancelAnimationFrame(id);
-    fin.abort();
-    ro.disconnect();
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
+  return {
+    para: () => {
+      cancelAnimationFrame(id);
+      fin.abort();
+      ro.disconnect();
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+    },
+    cambia: (forma) => {
+      if (!fondo || forma === 'nombre' || forma === orden[1]) return;
+      orden[0] = orden[1];
+      const libre = buf[0];
+      buf[0] = buf[1];
+      buf[1] = sube(formas[forma](), libre);
+      orden[1] = forma;
+      t0 = performance.now();
+      etapa = -1;
+    },
   };
 }

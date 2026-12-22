@@ -4,7 +4,7 @@ import { I18n, L, ui } from '../../core/i18n';
 import { Theme } from '../../core/theme';
 import { projects } from '../../data/projects';
 import { site } from '../../data/site';
-import { Forma, particulas } from './particulas';
+import { Forma, Motor, particulas } from '../../core/particulas';
 
 // Una escena = un proyecto contado con los puntos. El detalle completo está en /proyectos/<slug>.
 interface Escena {
@@ -111,7 +111,7 @@ export default class Inicio implements OnDestroy {
   private theme = inject(Theme);
   private host = inject(ElementRef<HTMLElement>).nativeElement as HTMLElement;
   private lienzo = viewChild.required<ElementRef<HTMLCanvasElement>>('lienzo');
-  private para: (() => void) | null = null;
+  private motor: Motor | null = null;
   private destruido = false;
 
   text = {
@@ -219,13 +219,13 @@ export default class Inicio implements OnDestroy {
         new Promise((r) => setTimeout(r, 1500)),
       ]);
       if (this.destruido) return;
-      this.para = particulas({
+      this.motor = particulas({
         lienzo: this.lienzo().nativeElement,
         secciones: [...this.host.querySelectorAll<HTMLElement>('[data-forma]')],
         nombre: site.name,
         oscuro: () => this.theme.dark(),
       });
-      this.sin3d.set(!this.para);
+      this.sin3d.set(!this.motor);
     });
   }
 
@@ -237,6 +237,6 @@ export default class Inicio implements OnDestroy {
 
   ngOnDestroy() {
     this.destruido = true;
-    this.para?.();
+    this.motor?.para();
   }
 }

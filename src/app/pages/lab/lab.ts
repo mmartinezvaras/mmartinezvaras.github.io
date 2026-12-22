@@ -1,12 +1,14 @@
 import { Component, inject } from '@angular/core';
 import { I18n } from '../../core/i18n';
 import { Reveal } from '../../core/reveal';
+import { Fondo } from '../../core/ui/fondo';
 import { notes } from '../../data/notes';
 
 @Component({
   selector: 'app-lab',
-  imports: [Reveal],
+  imports: [Fondo, Reveal],
   template: `
+    <app-fondo forma="ley" />
     <section class="wrap pt-12 sm:pt-24">
       <p appReveal class="eyebrow">Lab</p>
       <h1 appReveal class="display mt-3 max-w-[12ch]" style="--i: 1">{{ t(text.title) }}</h1>
@@ -15,7 +17,7 @@ import { notes } from '../../data/notes';
 
     <div class="wrap mt-12 sm:mt-16">
       @for (n of notes; track n.slug) {
-        <article appReveal class="mx-auto max-w-[42rem] border-t py-10 sm:py-14">
+        <article appReveal class="max-w-[42rem] border-t py-10 sm:py-14">
           <p class="text-sm text-muted">
             <time [attr.datetime]="n.isoDate">{{ t(n.date) }}</time> · {{ t(n.tags).join(' · ') }}
           </p>

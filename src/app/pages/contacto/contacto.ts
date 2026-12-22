@@ -1,12 +1,14 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { I18n, ui } from '../../core/i18n';
 import { Reveal } from '../../core/reveal';
+import { Fondo } from '../../core/ui/fondo';
 import { site } from '../../data/site';
 
 @Component({
   selector: 'app-contacto',
-  imports: [Reveal],
+  imports: [Fondo, Reveal],
   template: `
+    <app-fondo forma="punto" />
     <section class="wrap pt-12 sm:pt-24">
       <p appReveal class="eyebrow">{{ t(text.eyebrow) }}</p>
       <h1 appReveal class="display mt-3" style="--i: 1">{{ t(text.title) }}</h1>
@@ -18,10 +20,10 @@ import { site } from '../../data/site';
           <ul appReveal class="panel overflow-hidden" [attr.aria-label]="t(text.channels)">
             @for (c of channels; track c.label) {
               <li class="border-b last:border-b-0">
-                <a class="row flex min-h-16 items-center gap-4 px-6 py-3" [href]="c.href"
+                <a class="row flex min-h-16 items-center gap-2 px-6 py-3 sm:gap-4" [href]="c.href"
                    [attr.target]="c.external ? '_blank' : null" [attr.rel]="c.external ? 'noopener' : null">
                   <span class="w-20 shrink-0 font-semibold">{{ c.label }}</span>
-                  <span class="min-w-0 flex-1 text-muted [overflow-wrap:anywhere]">{{ c.text }}</span>
+                  <span class="min-w-0 flex-1 text-[0.9375rem] text-muted [overflow-wrap:anywhere] sm:text-base">{{ c.text }}</span>
                   <svg viewBox="0 0 24 24" class="size-4 shrink-0 text-muted" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
                   @if (c.external) { <span class="sr-only">{{ t(text.newTab) }}</span> }
                 </a>

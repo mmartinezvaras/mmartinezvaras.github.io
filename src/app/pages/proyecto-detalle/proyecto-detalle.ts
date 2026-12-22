@@ -4,12 +4,15 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { I18n, ui } from '../../core/i18n';
 import { Reveal } from '../../core/reveal';
+import { Fondo } from '../../core/ui/fondo';
+import { Forma } from '../../core/particulas';
 import { projects } from '../../data/projects';
 
 @Component({
   selector: 'app-proyecto-detalle',
-  imports: [RouterLink, Reveal],
+  imports: [Fondo, RouterLink, Reveal],
   template: `
+    <app-fondo [forma]="forma()" />
     <div class="wrap pt-2 sm:pt-10">
       <a routerLink="/proyectos" class="btn-link -ml-1 inline-flex items-center pl-1 text-muted">
         <span aria-hidden="true">‹&nbsp;</span>{{ t(text.projects) }}
@@ -21,7 +24,7 @@ import { projects } from '../../data/projects';
         <!-- 1. El problema -->
         <header class="wrap pt-6 sm:pt-12">
           <p appReveal class="eyebrow">{{ t(p.name) }}@if (p.status) { · {{ t(p.status) }}}</p>
-          <h1 appReveal class="mt-3 max-w-[22ch] text-[clamp(2rem,6.5vw,4rem)] leading-[1.06]" style="--i: 1">{{ t(p.problem) }}</h1>
+          <h1 appReveal class="mt-3 max-w-[21ch] text-[clamp(1.875rem,3.9vw,3.75rem)] leading-[1.06]" style="--i: 1">{{ t(p.problem) }}</h1>
 
           <div #topCta appReveal class="mt-8 flex flex-col gap-3 min-[420px]:flex-row" style="--i: 2">
             <a class="btn btn-solid" [href]="p.repo" target="_blank" rel="noopener">
@@ -35,7 +38,7 @@ import { projects } from '../../data/projects';
           </div>
         </header>
 
-        <!-- 2. Qué consigue: el único dato en color de acento -->
+        <!-- 2. Qué consigue: el dato, en grande -->
         <section class="wrap mt-12 sm:mt-16" aria-labelledby="consigue">
           <div appReveal class="panel px-6 py-10 sm:p-14">
             <h2 id="consigue" class="text-sm font-semibold tracking-normal text-muted">{{ t(text.achieves) }}</h2>
@@ -55,7 +58,7 @@ import { projects } from '../../data/projects';
         @if (p.image; as img) {
           <figure appReveal class="wrap mt-12">
             <img [src]="img.src" [alt]="t(img.alt)" [width]="img.width" [height]="img.height" loading="lazy" decoding="async"
-                 class="h-auto w-full rounded-[1.25rem] shadow-[0_0_0_1px_var(--line)]" />
+                 class="h-auto w-full shadow-[0_0_0_1px_var(--line)]" />
             <figcaption class="mt-3 text-sm text-muted">{{ t(img.alt) }}</figcaption>
           </figure>
         }
@@ -101,7 +104,7 @@ import { projects } from '../../data/projects';
                 <dd>
                   <ul class="flex flex-wrap gap-2">
                     @for (s of p.stack; track s) {
-                      <li class="rounded-full bg-card px-3 py-1.5 text-sm">{{ s }}</li>
+                      <li class="border bg-bg px-3 py-1.5 text-sm">{{ s }}</li>
                     }
                   </ul>
                 </dd>
@@ -173,6 +176,10 @@ export default class ProyectoDetalle implements OnDestroy {
   // El componente se reutiliza al ir de un proyecto a otro, así que el slug se escucha, no se lee una vez
   private slug = toSignal(inject(ActivatedRoute).paramMap.pipe(map((m) => m.get('slug'))));
   private index = computed(() => projects.findIndex((p) => p.slug === this.slug()));
+
+  // Los que tienen escena en la portada llevan aquí la misma forma
+  private formas: Record<string, Forma> = { 'banking-lakehouse': 'globo', 'credit-scoring': 'anillo', 'pagos-tarjeta': 'rio', 'rag-pdfs': 'ley' };
+  forma = computed<Forma>(() => this.formas[this.slug() ?? ''] ?? 'horizonte');
 
   project = computed(() => projects[this.index()]);
   prev = computed(() => projects[this.index() - 1]);
