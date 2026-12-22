@@ -1,0 +1,87 @@
+/* Portada de puntos. El lienzo va fijo detrás del texto; cada escena se queda quieta mientras cambia la forma. */
+:host {
+  display: block;
+  margin-top: calc(-3.25rem - var(--safe-top)); /* pasa por debajo de la cabecera */
+  --lado: clamp(1.25rem, 4vw, 3.5rem);
+}
+canvas { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+
+h1, h2, .cifra, .rol, .correo { font-family: Archivo, var(--font-display); font-stretch: 118%; letter-spacing: -0.03em; }
+h2 { font-size: clamp(2rem, 4.6vw, 4rem); line-height: 1; font-weight: 700; }
+
+.escena { height: 190svh; }
+.marco {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100svh;
+  overflow: clip; /* el fondo del texto no pisa la escena siguiente */
+  padding: 5.25rem var(--lado) 3rem;
+}
+.arriba { justify-content: flex-start; padding-top: max(6.5rem, 14vh); }
+.abajo, .portada .marco { justify-content: flex-end; }
+
+.texto { display: grid; gap: 1.125rem; justify-items: start; max-width: 29.5rem; color: var(--muted); }
+.texto.ancho { max-width: 40rem; }
+.texto h2 { color: var(--fg); }
+.cifra {
+  color: var(--fg);
+  font-size: clamp(4rem, 10.5vw, 10rem);
+  font-weight: 800;
+  font-stretch: 125%;
+  line-height: 0.86;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+}
+.nota { font-size: 0.9375rem; }
+.enlaces { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.solo-movil { display: none; }
+
+/* El nombre lo dibujan los puntos: el h1 queda para lectores de pantalla y buscadores */
+.nombre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:host(.sin3d) canvas { display: none; }
+:host(.sin3d) .nombre { position: static; width: auto; height: auto; clip-path: none; white-space: normal; margin-bottom: 2.5rem; font-size: clamp(3rem, 11vw, 9rem); line-height: 1; }
+.fila { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.5rem; }
+.rol { max-width: 15em; font-size: clamp(1.5rem, 2.7vw, 2.375rem); font-weight: 600; font-stretch: 112%; line-height: 1.12; letter-spacing: -0.02em; }
+
+.vida { min-height: 150svh; padding: 18vh var(--lado) 25vh; }
+.vida ul { max-width: 68rem; margin-top: 2rem; border-bottom: 1px solid var(--line); }
+.otra { margin-top: 6rem; }
+.linea { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem 1.5rem; align-items: baseline; padding: 1.25rem 0; border-top: 1px solid var(--line); }
+.titulo { font-size: 1.25rem; font-weight: 600; line-height: 1.3; }
+.titulo small { display: block; font-size: 1.0625rem; font-weight: 400; color: var(--muted); }
+.dato { color: var(--muted); }
+.yo { display: flex; flex-wrap: wrap; align-items: center; gap: 2rem; max-width: 60rem; margin-top: 6rem; }
+.yo img { width: 7.5rem; height: 7.5rem; }
+.yo p { flex: 1 1 20rem; font-size: clamp(1.5rem, 2.7vw, 2.5rem); font-weight: 500; line-height: 1.2; letter-spacing: -0.015em; }
+
+.fin { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1.25rem; min-height: 100svh; padding: 56vh var(--lado) 0; text-align: center; }
+.correo { font-size: clamp(1.25rem, 3.4vw, 2.875rem); font-weight: 600; font-stretch: 112%; letter-spacing: -0.02em; overflow-wrap: anywhere; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.fin p { max-width: 36rem; color: var(--muted); }
+
+@media (hover: hover) and (pointer: fine) {
+  a.linea:hover .titulo { text-decoration: underline; text-underline-offset: 4px; }
+}
+
+/* Hasta 859 px la forma va arriba y el texto abajo, por encima de la barra de pestañas */
+@media (max-width: 859px) {
+  .marco, .arriba { justify-content: flex-end; padding-top: 4.5rem; padding-bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 1.5rem); }
+  .texto { position: relative; width: 100%; }
+  /* Fondo que acompaña al texto, tenga las líneas que tenga */
+  .texto::before { content: ''; position: absolute; inset: -4.5rem calc(var(--lado) * -1) -12rem; z-index: -1; background: linear-gradient(transparent, var(--bg) 4.5rem); }
+  .texto { gap: 0.75rem; }
+  .cifra { font-size: clamp(3.25rem, 17vw, 5rem); }
+  h2 { font-size: clamp(1.75rem, 7.6vw, 3rem); }
+  .solo-ancho { display: none; }
+  .solo-movil { display: block; }
+  .linea { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 860px) and (max-width: 1023px) {
+  .marco { padding-bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 1.5rem); }
+}
+@media print {
+  canvas { display: none; }
+  .escena, .marco, .vida, .fin { height: auto; min-height: 0; padding-block: 1rem; }
+}
