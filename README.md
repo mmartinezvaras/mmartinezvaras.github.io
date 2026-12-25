@@ -20,6 +20,7 @@ Para probarlo en el móvil, arranca con `npx ng serve --host 0.0.0.0` y abre `ht
 | Datos personales, formación, experiencia, skills | `src/app/data/site.ts` |
 | Proyectos | `src/app/data/projects.ts` |
 | Notas del Lab | `src/app/data/notes.ts` |
+| Juego del Lab (duración y reglas en `caza.ts`, casos en `data/caza.ts`) | `src/app/pages/lab/caza.ts` |
 | Colores, tipografía, botones, tarjetas, animaciones | `src/styles.css` |
 | Cabecera, barra de pestañas (móvil) y pie | `src/app/core/layout/` |
 | Páginas | `src/app/pages/` |
