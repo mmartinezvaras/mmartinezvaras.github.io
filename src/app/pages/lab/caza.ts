@@ -7,10 +7,10 @@ import { Caso, Pago, ataques, compras, enganan, viajes } from '../../data/caza';
 // Juego del Lab: caen clientes con sus tres últimos pagos y hay que bloquear las tarjetas robadas.
 // El marcador compara al jugador con las reglas reales de banking-lakehouse-pyspark (src/app/data/caza.ts).
 
-const CADA = 1.4; // segundos entre una tarjeta y la siguiente
-const VIDA = 5.2; // segundos que tarda en llegar abajo
-const ALTO = 150; // alto de la tarjeta, igual que en el CSS
-const ATAQUES = 4; // con 8 clientes: 7 × 1,4 + 5,2 = 15 segundos
+const CLIENTES = 15;
+const ATAQUES = 8;
+const VIDA = 4.1; // segundos que tarda una tarjeta en llegar abajo
+const CADA = (15 - VIDA) / (CLIENTES - 1); // entre una tarjeta y la siguiente, para que todo dure 15 segundos
 
 interface Carta extends Caso { tocada: boolean; pasada: boolean }
 interface Viva { c: Carta; el: HTMLButtonElement; i: number; t0: number; fin: number; x: number; y: number; w: number }
@@ -126,6 +126,10 @@ function baraja<T>(a: T[]): T[] {
     .caza-c.si > *, .caza-c.no > * { color: inherit !important; font-size: 0.875rem !important; }
     .caza-c.si b, .caza-c.no b { font-family: var(--font-display); font-stretch: 118%; font-size: 1.35rem !important; letter-spacing: -0.02em; }
 
+    /* Con una sola columna (móvil) la tarjeta solo lleva los tres pagos: así caben sin pisarse */
+    .una .caza-c { height: 92px; padding: 0.5rem 0.85rem; }
+    .una .caza-c:not(.si, .no) b { display: none; }
+
     .caza-fin { padding-top: 2.5rem; outline: none; }
     .caza-fin h3 { font-family: var(--font-display); font-stretch: 118%; font-weight: 700; letter-spacing: -0.025em; }
     .caza-veredicto { max-width: 16ch; font-size: clamp(1.9rem, 6vw, 4rem); line-height: 1.02; }
@@ -192,8 +196,8 @@ export class Caza implements OnDestroy {
   tx = {
     titulo: { es: '¿Cazas el fraude antes que mi algoritmo?', en: 'Can you spot the fraud before my algorithm?' },
     lead: {
-      es: 'Cada tarjeta es un cliente con sus tres últimos pagos. Tienes 15 segundos para tocar las que creas robadas. Hay 4 ataques entre 8 clientes.',
-      en: 'Each card is a customer with their last three payments. You have 15 seconds to tap the ones you think are stolen. There are 4 attacks among 8 customers.',
+      es: 'Cada tarjeta es un cliente con sus tres últimos pagos. Tienes 15 segundos para tocar las que creas robadas. Hay 8 ataques entre 15 clientes.',
+      en: 'Each card is a customer with their last three payments. You have 15 seconds to tap the ones you think are stolen. There are 8 attacks among 15 customers.',
     },
     ojo: {
       es: 'Ojo: un pago grande en el extranjero no siempre es un robo. A veces es solo un hotel.',
@@ -232,19 +236,20 @@ export class Caza implements OnDestroy {
     alarma: { es: 'Falsa alarma', en: 'False alarm' },
     honrado: { es: 'Era un cliente honrado', en: 'It was an honest customer' },
     nota: {
-      es: 'Los datos son sintéticos: salen de los 50.109 pagos de mi proyecto de fraude. Cada partida elige 4 de sus 13 ataques y 4 clientes honrados, dos de ellos entre los que engañan a mis reglas. En el conjunto completo, mis reglas cazan los 13 ataques, pero de cada 100 alertas solo 43 son pagos fraudulentos.',
-      en: 'The data is synthetic: it comes from the 50,109 payments in my fraud project. Each game picks 4 of its 13 attacks and 4 honest customers, two of them among those that fool my rules. On the full dataset my rules catch all 13 attacks, but only 43 out of every 100 alerts are fraudulent payments.',
+      es: 'Los datos son sintéticos: salen de los 50.109 pagos de mi proyecto de fraude. Cada partida elige 8 de sus 13 ataques y 7 clientes honrados, dos de ellos entre los que engañan a mis reglas. En el conjunto completo, mis reglas cazan los 13 ataques, pero de cada 100 alertas solo 43 son pagos fraudulentos.',
+      en: 'The data is synthetic: it comes from the 50,109 payments in my fraud project. Each game picks 8 of its 13 attacks and 7 honest customers, two of them among those that fool my rules. On the full dataset my rules catch all 13 attacks, but only 43 out of every 100 alerts are fraudulent payments.',
     },
   };
   copia = signal(this.tx.copiar);
 
   // ---------- Animación ----------
   private quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  private vida = this.quieto ? CADA * 3 : VIDA; // sin movimiento hay 3 huecos fijos: no pueden solaparse
+  private vida = this.quieto ? CADA * 4.9 : VIDA; // sin movimiento hay al menos 5 huecos fijos: no pueden solaparse
   private g: CanvasRenderingContext2D | null = null;
   private W = 0;
   private A = 0;
   private carriles = 1;
+  private alto = 150; // alto de la tarjeta, igual que en el CSS
   private vivas: Viva[] = [];
   private chispas: Chispa[] = [];
   private puntos = Array.from({ length: 420 }, () => ({ x: Math.random(), y: Math.random(), v: 0.02 + Math.random() * 0.07, r: Math.random() < 0.12 ? 2.2 : 1.3 }));
@@ -270,7 +275,13 @@ export class Caza implements OnDestroy {
   }
 
   empezar() {
-    const honrados = [...baraja(enganan).slice(0, 2), ...baraja(viajes).slice(0, 1), ...baraja(compras).slice(0, 1)];
+    const honrados: Caso[] = [];
+    // Un mismo cliente puede estar en varias listas: solo sale una vez por partida
+    const elige = (lista: Caso[], n: number) =>
+      honrados.push(...baraja(lista).filter((c) => !honrados.some((h) => h.c === c.c)).filter((c, i, a) => a.findIndex((x) => x.c === c.c) === i).slice(0, n));
+    elige(enganan, 2);
+    elige(viajes, 3);
+    elige(compras, 2);
     this.mazo.set(baraja([...baraja(ataques).slice(0, ATAQUES), ...honrados]).map((c) => ({ ...c, tocada: false, pasada: false })));
     this.orden = this.mazo();
     this.sig = this.reloj = 0;
@@ -297,6 +308,8 @@ export class Caza implements OnDestroy {
     this.W = p.clientWidth;
     this.A = p.clientHeight;
     this.carriles = this.W >= 900 ? 3 : this.W >= 600 ? 2 : 1;
+    this.alto = this.carriles === 1 ? 92 : 150;
+    p.classList.toggle('una', this.carriles === 1);
     const d = Math.min(devicePixelRatio || 1, 2);
     c.width = this.W * d;
     c.height = this.A * d;
@@ -311,6 +324,11 @@ export class Caza implements OnDestroy {
     v.el.style.width = `${v.w}px`;
   }
 
+  private hueco(i: number) {
+    const filas = this.carriles === 1 ? 5 : 3;
+    return ((Math.floor(i / this.carriles) % filas) * (this.A - this.alto)) / (filas - 1);
+  }
+
   private crear(c: Carta, i: number) {
     const el = document.createElement('button');
     el.type = 'button';
@@ -323,7 +341,7 @@ export class Caza implements OnDestroy {
       `<b>${cliente}<i>${media}</i></b>` +
       ps.map((p, k) => `<span><em>${k < 2 ? this.hace(p[3]) : this.t({ es: 'Ahora', en: 'Now' })} · ${this.sitio(ps, k)}</em><strong>${this.eur(p[2])}</strong></span>`).join('');
     el.setAttribute('aria-label', `${this.t({ es: 'Bloquear', en: 'Block' })}: ${cliente}. ${ps.map((p, k) => `${this.sitio(ps, k)} ${this.eur(p[2])}`).join('; ')}`);
-    const v: Viva = { c, el, i, t0: this.reloj, fin: 0, x: 0, y: -ALTO, w: 0 };
+    const v: Viva = { c, el, i, t0: this.reloj, fin: 0, x: 0, y: -this.alto, w: 0 };
     this.colocar(v);
     el.addEventListener('click', () => this.tocar(v));
     this.pista().nativeElement.appendChild(el);
@@ -352,7 +370,7 @@ export class Caza implements OnDestroy {
       for (let i = 0; i < 90; i++) {
         const a = Math.random() * 6.28;
         const s = 60 + Math.random() * 340;
-        this.chispas.push({ x: v.x + Math.random() * v.w, y: v.y + Math.random() * ALTO, vx: Math.cos(a) * s, vy: Math.sin(a) * s, l: 1 });
+        this.chispas.push({ x: v.x + Math.random() * v.w, y: v.y + Math.random() * this.alto, vx: Math.cos(a) * s, vy: Math.sin(a) * s, l: 1 });
       }
   }
 
@@ -394,7 +412,8 @@ export class Caza implements OnDestroy {
         v.el.remove();
         return false;
       }
-      if (!v.fin) v.y = this.quieto ? ((v.i % 3) * (this.A - ALTO)) / 2 : -ALTO + k * (this.A + ALTO);
+      // Las tocadas siguen cayendo: si se pararan, la siguiente se les echaría encima
+      v.y = this.quieto ? this.hueco(v.i) : -this.alto + k * (this.A + this.alto);
       v.el.style.transform = `translate(${v.x}px, ${v.y}px)`;
       return true;
     });
